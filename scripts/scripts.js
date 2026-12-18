@@ -29,6 +29,7 @@ import {
 import cohortRules from './cohort-rules.js';
 import { runCohorts, rememberVisit, watchSignIn } from './cohorts.js';
 import { previewForce, listenForPicks } from './cohort-preview.js';
+import { personalizeMemberContent, showMemberError } from './member-session.js';
 /* eslint-disable import/no-relative-packages, no-unused-vars */
 import {
   initMartech,
@@ -470,6 +471,11 @@ async function loadEager(doc) {
       console.error('Error initializing commerce configuration:', e);
     }
     decorateMain(main);
+    try {
+      await personalizeMemberContent(main);
+    } catch (error) {
+      showMemberError(main, error);
+    }
     // Homepage cohorts: after decoration (sections carry their metadata), before anything shows.
     // Only runs on a page with `Cohorts: on` metadata or inside the cohort experiment.
     const force = previewForce();

@@ -4,6 +4,9 @@ import { getMetadata } from '../../scripts/aem.js';
 import { loadFragment } from '../fragment/fragment.js';
 import { fetchPlaceholders } from '../../scripts/commerce.js';
 import { getCustomerRoutes, isCustomerAuthPage, isCustomerPage } from '../../scripts/customer-routes.js';
+import {
+  endMemberSession, isMemberGatewayEnabled, showMemberError,
+} from '../../scripts/member-session.js';
 import decorateLanguageSelector from './language-selector.js';
 import { getLanguage, loadLanguages } from '../../scripts/languages.js';
 import { loadNavigation, getNavigationTool } from './navigation.js';
@@ -425,10 +428,24 @@ async function decorateAccount(link, navLabels, languages) {
     signOut.disabled = true;
     let revoked = false;
     try {
-      const { revokeCustomerToken } = await import('@dropins/storefront-auth/api.js');
-      const result = await revokeCustomerToken();
-      revoked = !!result?.success;
+      if (isMemberGatewayEnabled()) {
+        await endMemberSession();
+        AUTH_COOKIES.forEach((name) => {
+          document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/`;
+        });
+        events.emit('authenticated', false);
+        revoked = true;
+      } else {
+        const { revokeCustomerToken } = await import('@dropins/storefront-auth/api.js');
+        const result = await revokeCustomerToken();
+        revoked = !!result?.success;
+      }
     } catch (error) {
+      if (isMemberGatewayEnabled()) {
+        showMemberError(wrap, error);
+        signOut.disabled = false;
+        return;
+      }
       // eslint-disable-next-line no-console
       console.warn('Sign out: could not revoke the token on the server', error);
     }
@@ -440,7 +457,8 @@ async function decorateAccount(link, navLabels, languages) {
       events.emit('authenticated', false);
     }
     signOut.disabled = false;
-    if (isCustomerPage(window.location.pathname, languages, storeRoot)) {
+    if (isMemberGatewayEnabled()
+      || isCustomerPage(window.location.pathname, languages, storeRoot)) {
       window.location.assign(routes.login);
       return;
     }

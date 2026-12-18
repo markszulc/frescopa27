@@ -31,12 +31,22 @@ export default function decorate(block) {
 
   const nav = document.createElement('nav');
   nav.className = 'product-jumpnav-links';
-  nav.setAttribute('aria-label', 'Jump to a section');
+  const customer = block.classList.contains('customer');
+  nav.setAttribute('aria-label', customer && introCell?.textContent.trim()
+    ? introCell.textContent.trim() : 'Jump to a section');
   const anchors = [...(linksCell ? linksCell.querySelectorAll('a') : [])];
   anchors.forEach((a) => {
     const link = document.createElement('a');
     link.href = a.getAttribute('href') || '#';
     link.textContent = a.textContent.trim();
+    if (customer) {
+      const target = new URL(link.href, window.location.href);
+      const currentPath = window.location.pathname.replace(/\/$/, '');
+      if (target.origin === window.location.origin
+        && target.pathname.replace(/\/$/, '') === currentPath && !target.hash) {
+        link.setAttribute('aria-current', 'page');
+      }
+    }
     nav.append(link);
   });
   wrap.append(nav);

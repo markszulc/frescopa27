@@ -58,3 +58,53 @@
   border-color: var(--terracotta);
   color: var(--terracotta);
 }
+
+.product-jumpnav.customer {
+  margin-block: var(--space-lg) var(--space-md);
+  border-top: 0;
+}
+
+.product-jumpnav.customer .product-jumpnav-inner {
+  display: block;
+  min-width: 0;
+  padding: 0;
+}
+
+.product-jumpnav.customer .product-jumpnav-intro {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.product-jumpnav.customer .product-jumpnav-links {
+  flex-wrap: nowrap;
+  gap: var(--space-2xs);
+  overflow-x: auto;
+  margin: 0;
+}
+
+.product-jumpnav.customer .product-jumpnav-links a {
+  flex-shrink: 0;
+  padding: var(--space-sm);
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.product-jumpnav.customer .product-jumpnav-links a[aria-current="page"] {
+  border-bottom-color: var(--terracotta);
+  color: var(--burgundy);
+}
+
+.product-jumpnav.customer .product-jumpnav-links a:hover {
+  color: var(--burgundy);
+}
+
+.product-jumpnav.customer .product-jumpnav-links a:focus-visible {
+  outline: 2px solid var(--burgundy);
+  outline-offset: -3px;
+}

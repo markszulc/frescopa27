@@ -3,6 +3,7 @@ import { render as authRenderer } from '@dropins/storefront-auth/render.js';
 import { getRootPath } from '@dropins/tools/lib/aem/configs.js';
 import { checkIsAuthenticated } from '../../scripts/commerce.js';
 import { loadLanguages } from '../../scripts/languages.js';
+import { isMemberGatewayEnabled, memberSignInHandler } from '../../scripts/member-session.js';
 import { getCustomerRoutes } from '../../scripts/customer-routes.js';
 import {
   buildAuthCard, getReturnPath, stabilizePasswordInput, syncAriaInvalid, withReturnUrl,
@@ -19,8 +20,11 @@ import '../../scripts/initializers/auth.js';
 export default async function decorate(block) {
   const languages = await loadLanguages();
   const routes = getCustomerRoutes(window.location, languages, getRootPath());
+  const memberGateway = isMemberGatewayEnabled();
+  const complete = memberSignInHandler(block, getReturnPath(languages));
   if (checkIsAuthenticated()) {
-    window.location.href = getReturnPath(languages);
+    if (memberGateway) await complete();
+    else window.location.href = getReturnPath(languages);
   } else {
     const formContainer = buildAuthCard(block);
     syncAriaInvalid(block);
@@ -29,7 +33,9 @@ export default async function decorate(block) {
       enableEmailConfirmation: true,
       renderSignUpLink: false,
       routeRedirectOnEmailConfirmationClose: () => withReturnUrl(routes.login, languages),
-      routeRedirectOnSignIn: () => getReturnPath(languages),
+      ...(memberGateway
+        ? { onSuccessCallback: complete }
+        : { routeRedirectOnSignIn: () => getReturnPath(languages) }),
     })(formContainer);
   }
 }

@@ -1,0 +1,214 @@
+.smart-refill {
+  display: grid;
+  align-items: center;
+  gap: var(--space-lg);
+  overflow: hidden;
+  padding: var(--space-md);
+  border-radius: var(--r-lg);
+  background: linear-gradient(115deg, var(--burgundy-deep), var(--burgundy));
+  color: var(--cream);
+}
+
+.smart-refill .smart-refill-copy {
+  min-width: 0;
+}
+
+.smart-refill .smart-refill-eyebrow {
+  margin: 0 0 var(--space-sm);
+  color: var(--amber-soft);
+  font-family: var(--eyebrow-font);
+  font-size: var(--fs-label);
+  font-weight: var(--eyebrow-weight);
+}
+
+.smart-refill h2 {
+  margin: 0;
+  color: var(--cream);
+  font-size: var(--fs-h2);
+}
+
+.smart-refill h2 strong {
+  color: var(--amber);
+}
+
+.smart-refill p {
+  color: var(--cream);
+}
+
+.smart-refill .smart-refill-timeline p {
+  margin: 0;
+  color: inherit;
+}
+
+.smart-refill .smart-refill-copy p:not(.smart-refill-eyebrow) {
+  margin: var(--space-sm) 0 0;
+}
+
+.smart-refill .smart-refill-copy .button-wrapper {
+  display: inline-flex;
+  margin-right: var(--space-2xs);
+  vertical-align: top;
+}
+
+.smart-refill a.button {
+  border-color: var(--amber);
+  background: var(--amber);
+  color: var(--ink);
+  white-space: normal;
+}
+
+.smart-refill a.button:hover {
+  border-color: var(--amber-soft);
+  background: var(--amber-soft);
+  color: var(--ink);
+}
+
+.smart-refill a.button.secondary {
+  border-color: var(--cream-soft);
+  background: transparent;
+  color: var(--cream);
+}
+
+.smart-refill a.button.secondary:hover {
+  background: var(--burgundy-deep);
+}
+
+.smart-refill a:focus-visible {
+  outline: 3px solid var(--cream);
+  outline-offset: 4px;
+}
+
+.smart-refill .smart-refill-level {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: min(100%, 220px);
+  margin: auto;
+}
+
+.smart-refill meter {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.smart-refill .smart-refill-hopper {
+  position: relative;
+  width: 140px;
+  height: 170px;
+  overflow: hidden;
+  border-top: 10px solid var(--amber-soft);
+  background: oklch(from var(--paper) l c h / 14%);
+  clip-path: polygon(0 0, 100% 0, 78% 100%, 22% 100%);
+}
+
+.smart-refill .smart-refill-beans {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background:
+    radial-gradient(ellipse at center, var(--terracotta) 0 23%, var(--charcoal) 26% 40%, transparent 43%) 0 0 / 18px 12px,
+    radial-gradient(ellipse at center, var(--terracotta) 0 23%, var(--charcoal) 26% 40%, transparent 43%) 9px 6px / 18px 12px,
+    var(--charcoal-2);
+}
+
+.smart-refill .smart-refill-caption {
+  display: grid;
+  width: 120px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: var(--space-xs);
+  border-top: 8px solid var(--terracotta);
+  border-radius: 0 0 var(--r-md) var(--r-md);
+  background: var(--cream);
+  color: var(--burgundy);
+  text-align: center;
+  font-size: var(--fs-label);
+  line-height: 1.4;
+}
+
+.smart-refill .smart-refill-caption strong {
+  font-size: var(--fs-h4);
+}
+
+.smart-refill .smart-refill-timeline {
+  display: grid;
+  gap: var(--space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.smart-refill .smart-refill-timeline li {
+  position: relative;
+  padding-left: var(--space-md);
+  font-size: var(--fs-label);
+}
+
+.smart-refill .smart-refill-timeline li::before {
+  position: absolute;
+  top: 0.25em;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--burgundy-deep);
+  border-radius: 50%;
+  background: var(--amber);
+  content: "";
+}
+
+.smart-refill .smart-refill-timeline li:first-child::before {
+  background: var(--cream);
+}
+
+.smart-refill .smart-refill-timeline li:last-child::before {
+  background: var(--terracotta);
+}
+
+.smart-refill .smart-refill-step-label {
+  font-weight: 700;
+}
+
+.smart-refill .smart-refill-step-detail {
+  color: var(--cream-soft);
+}
+
+@media (width >= 600px) {
+  .smart-refill {
+    padding: var(--space-lg);
+  }
+
+  .smart-refill .smart-refill-timeline {
+    grid-template-columns: repeat(var(--refill-steps), minmax(0, 1fr));
+    gap: 0;
+  }
+
+  .smart-refill .smart-refill-timeline li {
+    padding: var(--space-md) var(--space-xs) 0 0;
+    border-top: 3px solid var(--amber);
+  }
+
+  .smart-refill .smart-refill-timeline li::before {
+    top: -9px;
+    width: 12px;
+    height: 12px;
+  }
+}
+
+@media (width >= 900px) {
+  .smart-refill {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+  }
+
+  .smart-refill .smart-refill-level {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+
+  .smart-refill .smart-refill-timeline {
+    grid-column: 1;
+  }
+}

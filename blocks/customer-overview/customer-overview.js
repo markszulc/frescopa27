@@ -1,6 +1,7 @@
 /**
  * Row 1: greeting/benefits | loyalty card copy.
- * Optional row 2: current points (unformatted number) | next tier threshold.
+ * Optional progress: two final card paragraphs (current points, next tier threshold),
+ * or a separate two-cell row with those unformatted numbers.
  */
 export default function decorate(block) {
   const [layout, progressRow] = block.children;
@@ -9,9 +10,14 @@ export default function decorate(block) {
   layout.classList.add('customer-overview-layout');
   intro?.classList.add('customer-overview-intro');
   card?.classList.add('customer-overview-card');
-  if (!progressRow) return;
+  const valueCells = progressRow
+    ? [...progressRow.children] : [...(card?.children || [])].slice(-2);
+  if (!progressRow && (valueCells.length !== 2
+    || !valueCells.every((cell) => cell.tagName === 'P')
+    || !valueCells.some((cell) => cell.textContent.trim()
+      && !Number.isNaN(Number(cell.textContent.trim()))))) return;
 
-  const [currentCell, targetCell] = progressRow.children;
+  const [currentCell, targetCell] = valueCells;
   const currentText = currentCell?.textContent.trim();
   const targetText = targetCell?.textContent.trim();
   const current = Number(currentText);
@@ -28,5 +34,6 @@ export default function decorate(block) {
   progress.max = target;
   progress.setAttribute('aria-label', heading.textContent.trim());
   heading.after(progress);
-  progressRow.remove();
+  if (progressRow) progressRow.remove();
+  else valueCells.forEach((cell) => cell.remove());
 }

@@ -35,7 +35,8 @@ const browserTest = `
     const fixture = new DOMParser().parseFromString(html, 'text/html');
     const block = fixture.querySelector('.customer-overview');
     const greeting = block.querySelector('h1');
-    const member = block.querySelector('.customer-overview > div > div:last-child > p:last-child');
+    const member = [...block.querySelectorAll('p')]
+      .find(p => p.textContent.includes('Member since'));
     overview(block);
     check(block.querySelector('h1') === greeting && member.isConnected,
       'Overview must retain authored greeting/member nodes for personalization');
@@ -44,21 +45,37 @@ const browserTest = `
     check(progress.getAttribute('aria-label') === '2,480 points', 'Authored progress label');
     check(member.textContent.includes('{name}'), 'Name placeholder survives decoration');
 
-    for (const [current, target, valid] of [
+    const pointCases = [
       ['0', '3000', true], ['3000', '3000', true],
       ['-1', '3000', false], ['3001', '3000', false],
       ['0', '0', false], ['', '3000', false], ['2,480', '3000', false],
       ['Infinity', '3000', false],
-    ]) {
-      const sample = element('<div><div><div>Welcome</div><div><h2>Points</h2></div></div>'
-        + '<div><div>' + current + '</div><div>' + target + '</div></div></div>');
-      const row = sample.lastElementChild;
-      const before = warnings.length;
-      overview(sample);
-      check(!!sample.querySelector('progress') === valid, 'Progress validity: ' + current + '/' + target);
-      check(valid || (sample.contains(row) && warnings.length === before + 1),
-        'Invalid progress must preserve source and warn');
+    ];
+    for (const inline of [false, true]) {
+      for (const [current, target, valid] of pointCases) {
+        const sample = element(inline
+          ? '<div><div><div>Welcome</div><div><h2>Points</h2><p>Member details</p>'
+            + '<p>' + current + '</p><p>' + target + '</p></div></div></div>'
+          : '<div><div><div>Welcome</div><div><h2>Points</h2></div></div>'
+            + '<div><div>' + current + '</div><div>' + target + '</div></div></div>');
+        const values = inline ? [...sample.firstElementChild.lastElementChild.children].slice(-2)
+          : [sample.lastElementChild];
+        const before = warnings.length;
+        overview(sample);
+        const rendered = sample.querySelector('progress');
+        check(!!rendered === valid, 'Progress validity: ' + current + '/' + target + ', inline=' + inline);
+        check(!valid || (rendered.value === Number(current) && rendered.max === Number(target)
+          && values.every(value => !sample.contains(value))), 'Valid values become progress, not visible numbers');
+        check(valid || (values.every(value => sample.contains(value)) && warnings.length === before + 1),
+          'Invalid progress must preserve source and warn');
+      }
     }
+    const noProgress = element('<div><div><div>Hello</div><div><h2>Points</h2>'
+      + '<p>520 points to Platinum</p><p>Member since Oct 2025</p></div></div></div>');
+    const before = warnings.length;
+    overview(noProgress);
+    check(!noProgress.querySelector('progress') && warnings.length === before
+      && noProgress.querySelectorAll('p').length === 2, 'Ordinary card copy must not be consumed as progress');
     overview(element('<div></div>'));
     overview(element('<div><div><div><h1>Greeting only</h1></div></div></div>'));
 

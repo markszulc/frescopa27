@@ -3,8 +3,8 @@ import { getLanguage } from '../../scripts/languages.js';
 export function getLocalizedFragmentPath(defaultPath, metadata, location, languages) {
   const authoredPath = metadata ? new URL(metadata, location).pathname : defaultPath;
   if (authoredPath !== defaultPath) return authoredPath;
-  const { prefix } = getLanguage(location.pathname, languages);
-  return prefix ? `/${prefix}${defaultPath}` : defaultPath;
+  const { prefix, code } = getLanguage(location.pathname, languages);
+  return prefix && code !== 'en' ? `/${prefix}${defaultPath}` : defaultPath;
 }
 
 export async function loadLocalizedFragment(

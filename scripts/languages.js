@@ -42,9 +42,10 @@ export function parseLanguageRows(rows) {
   const languages = entries.filter(({ locale }) => locale === 'en').map(({ prefix, code }) => ({
     prefix, code, translations: {},
   }));
+  const english = languages.find(({ code }) => code === 'en');
   const root = languages.find(({ prefix }) => prefix === '');
-  if (!root || root.code !== 'en') {
-    throw new Error('Language sheet requires an English row with Locale en, Path /, and Code en.');
+  if (!english || (root && root !== english)) {
+    throw new Error('Language sheet requires an English row with Locale en and Code en; Path / must be English when present.');
   }
   if (new Set(languages.map(({ prefix }) => prefix)).size !== languages.length
     || new Set(languages.map(({ code }) => code)).size !== languages.length) {
@@ -83,7 +84,7 @@ export function loadLanguages() {
 export function getLanguage(pathname, languages) {
   const prefix = pathname.split('/')[1];
   return languages.find((language) => language.prefix === prefix)
-    || languages.find((language) => language.prefix === '');
+    || languages.find((language) => language.code === 'en');
 }
 
 export function getLocalizedLanguages(languages, locale) {
@@ -100,7 +101,7 @@ export function getLocalizedLanguages(languages, locale) {
 
 export function getLanguageHref(language, location, languages) {
   const current = getLanguage(location.pathname, languages);
-  const pagePath = current.prefix
+  const pagePath = current.prefix && location.pathname.split('/')[1] === current.prefix
     ? location.pathname.slice(current.prefix.length + 1)
     : location.pathname;
   const suffix = pagePath || '/';

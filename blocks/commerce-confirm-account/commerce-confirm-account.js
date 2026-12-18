@@ -1,21 +1,26 @@
 import { SignIn } from '@dropins/storefront-auth/containers/SignIn.js';
 import { render as authRenderer } from '@dropins/storefront-auth/render.js';
+import { getRootPath } from '@dropins/tools/lib/aem/configs.js';
 import { checkIsAuthenticated } from '../../scripts/commerce.js';
+import { loadLanguages } from '../../scripts/languages.js';
+import { getCustomerRoutes } from '../../scripts/customer-routes.js';
 import {
-  buildAuthCard, getReturnPath, stabilizePasswordInput, syncAriaInvalid,
+  buildAuthCard, getReturnPath, stabilizePasswordInput, syncAriaInvalid, withReturnUrl,
 } from '../commerce-login/commerce-login.js';
 
 // Initialize
 import '../../scripts/initializers/auth.js';
 
 /**
- * Target of the account confirmation email: /customer/confirm-account?email=…&key=…
+ * Target of the account confirmation email: /{language}/customer/confirm-account?email=…&key=…
  * The SignIn container reads `email` and `key`, confirms the account, then
  * shows the sign-in form.
  */
 export default async function decorate(block) {
+  const languages = await loadLanguages();
+  const routes = getCustomerRoutes(window.location, languages, getRootPath());
   if (checkIsAuthenticated()) {
-    window.location.href = getReturnPath();
+    window.location.href = getReturnPath(languages);
   } else {
     const formContainer = buildAuthCard(block);
     syncAriaInvalid(block);
@@ -23,7 +28,8 @@ export default async function decorate(block) {
     await authRenderer.render(SignIn, {
       enableEmailConfirmation: true,
       renderSignUpLink: false,
-      routeRedirectOnSignIn: () => getReturnPath(),
+      routeRedirectOnEmailConfirmationClose: () => withReturnUrl(routes.login, languages),
+      routeRedirectOnSignIn: () => getReturnPath(languages),
     })(formContainer);
   }
 }

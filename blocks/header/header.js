@@ -1,7 +1,9 @@
 import { events } from '@dropins/tools/event-bus.js';
+import { getRootPath } from '@dropins/tools/lib/aem/configs.js';
 import { getMetadata } from '../../scripts/aem.js';
 import { loadFragment } from '../fragment/fragment.js';
-import { fetchPlaceholders, CUSTOMER_PATH, CUSTOMER_LOGIN_PATH } from '../../scripts/commerce.js';
+import { fetchPlaceholders } from '../../scripts/commerce.js';
+import { getCustomerRoutes, isCustomerAuthPage, isCustomerPage } from '../../scripts/customer-routes.js';
 import decorateLanguageSelector from './language-selector.js';
 import { getLanguage, loadLanguages } from '../../scripts/languages.js';
 import { loadNavigation, getNavigationTool } from './navigation.js';
@@ -299,7 +301,7 @@ function readCookie(name) {
  * State follows the auth drop-in's `authenticated` event, so no reload is needed.
  * @param {Element} link The decorated account link from the nav tools
  */
-async function decorateAccount(link, navLabels) {
+async function decorateAccount(link, navLabels, languages) {
   const labels = await fetchPlaceholders();
   const signInText = link.getAttribute('aria-label') || labels.Global?.SignIn || 'Sign in';
   const signOutText = navLabels.signOut ?? labels.Global?.SignOut ?? 'Sign out';
@@ -314,9 +316,11 @@ async function decorateAccount(link, navLabels) {
   const signIn = document.createElement('a');
   signIn.className = 'nav-account-link';
   const { pathname, search, hash } = window.location;
-  signIn.href = pathname.startsWith(`${CUSTOMER_PATH}/`)
-    ? CUSTOMER_LOGIN_PATH
-    : `${CUSTOMER_LOGIN_PATH}?returnUrl=${encodeURIComponent(`${pathname}${search}${hash}`)}`;
+  const storeRoot = getRootPath();
+  const routes = getCustomerRoutes(window.location, languages, storeRoot);
+  signIn.href = isCustomerAuthPage(pathname, languages, storeRoot)
+    ? routes.login
+    : `${routes.login}?returnUrl=${encodeURIComponent(`${pathname}${search}${hash}`)}`;
   signIn.innerHTML = icon;
   signIn.setAttribute('aria-label', signInText);
 
@@ -436,8 +440,8 @@ async function decorateAccount(link, navLabels) {
       events.emit('authenticated', false);
     }
     signOut.disabled = false;
-    if (window.location.pathname.startsWith(`${CUSTOMER_PATH}/`)) {
-      window.location.assign(CUSTOMER_LOGIN_PATH);
+    if (isCustomerPage(window.location.pathname, languages, storeRoot)) {
+      window.location.assign(routes.login);
       return;
     }
     // Update the header now (the drop-in's event may arrive later) so the
@@ -544,7 +548,7 @@ export default async function decorate(block) {
         });
       }
       if (key === 'cart') decorateMiniCart(link);
-      if (key === 'account') decorateAccount(link, navLabels);
+      if (key === 'account') decorateAccount(link, navLabels, languages);
     });
     decorateLanguageSelector(navTools, languages);
   }

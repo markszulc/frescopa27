@@ -1,10 +1,14 @@
 import { SignIn } from '@dropins/storefront-auth/containers/SignIn.js';
 import { render as authRenderer } from '@dropins/storefront-auth/render.js';
+import { getRootPath } from '@dropins/tools/lib/aem/configs.js';
 import {
   CUSTOMER_PATH,
   checkIsAuthenticated,
-  rootLink,
 } from '../../scripts/commerce.js';
+import { loadLanguages } from '../../scripts/languages.js';
+import {
+  getCustomerRoutes, getCustomerReturnPath, withCustomerReturnUrl,
+} from '../../scripts/customer-routes.js';
 
 // Initialize
 import '../../scripts/initializers/auth.js';
@@ -13,23 +17,12 @@ export const CUSTOMER_CREATE_PATH = `${CUSTOMER_PATH}/create`;
 
 /**
  * Where to go after sign-in: the same-origin `returnUrl` query parameter if
- * present and safe, otherwise the home page. Customer pages are excluded so a
- * stale login link can't loop back to the login page.
+ * present and safe, otherwise the localized home page. Authentication pages
+ * are excluded so a stale login link can't loop back to the login page.
  * @returns {string} A same-origin path
  */
-export function getReturnPath() {
-  const raw = new URLSearchParams(window.location.search).get('returnUrl');
-  if (raw) {
-    try {
-      const url = new URL(raw, window.location.origin);
-      if (url.origin === window.location.origin && !url.pathname.startsWith(`${CUSTOMER_PATH}/`)) {
-        return `${url.pathname}${url.search}${url.hash}`;
-      }
-    } catch {
-      // fall through to the default
-    }
-  }
-  return rootLink('/');
+export function getReturnPath(languages) {
+  return getCustomerReturnPath(window.location, languages, getRootPath());
 }
 
 /**
@@ -37,11 +30,8 @@ export function getReturnPath() {
  * @param {string} path The auth page path
  * @returns {string} The link
  */
-export function withReturnUrl(path) {
-  const returnPath = getReturnPath();
-  return returnPath === rootLink('/')
-    ? rootLink(path)
-    : `${rootLink(path)}?returnUrl=${encodeURIComponent(returnPath)}`;
+export function withReturnUrl(path, languages) {
+  return withCustomerReturnUrl(path, window.location, languages, getRootPath());
 }
 
 /**
@@ -143,8 +133,10 @@ export function buildAuthCard(block) {
 }
 
 export default async function decorate(block) {
+  const languages = await loadLanguages();
+  const routes = getCustomerRoutes(window.location, languages, getRootPath());
   if (checkIsAuthenticated()) {
-    window.location.href = getReturnPath();
+    window.location.href = getReturnPath(languages);
   } else {
     const formContainer = buildAuthCard(block);
     syncAriaInvalid(block);
@@ -153,8 +145,9 @@ export default async function decorate(block) {
       // lets unconfirmed customers resend the confirmation email from here
       enableEmailConfirmation: true,
       renderSignUpLink: true,
-      routeSignUp: () => withReturnUrl(CUSTOMER_CREATE_PATH),
-      routeRedirectOnSignIn: () => getReturnPath(),
+      routeSignUp: () => withReturnUrl(routes.create, languages),
+      routeRedirectOnEmailConfirmationClose: () => withReturnUrl(routes.login, languages),
+      routeRedirectOnSignIn: () => getReturnPath(languages),
     })(formContainer);
   }
 }
